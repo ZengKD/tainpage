@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园跑腿 - 管理后台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+        }
+        
+        /* 侧边栏 */
+        .sidebar {
+            width: 250px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            padding: 25px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            overflow-y: auto;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        
+        .logo-text {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        
+        .menu-title {
+            font-size: 12px;
+            color: #8892b0;
+            margin: 20px 0 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 5px;
+        }
+        
+        .menu-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .menu-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .menu-icon {
+            font-size: 18px;
+        }
+        
+        .menu-text {
+            font-size: 14px;
+        }
+        
+        .logout-item {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+        
+        /* 顶部导航 */
+        .header {
+            background: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .header-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        .user-name {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            padding: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        
+        .stat-icon.users {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .stat-icon.orders {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        
+        .stat-icon.revenue {
+            background: linear-gradient(135deg, #fc4a1a 0%, #f7b733 100%);
+            color: white;
+        }
+        
+        .stat-icon.reports {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #999;
+        }
+        
+        .stat-change {
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        .stat-change.up {
+            color: #52c41a;
+        }
+        
+        .stat-change.down {
+            color: #ff4d4f;
+        }
+        
+        /* 图表区域 */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            padding: 0 30px 30px;
+        }
+        
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .chart-placeholder {
+            height: 250px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #999;
+        }
+        
+        /* 快捷操作 */
+        .quick-actions {
+            padding: 0 30px 30px;
+        }
+        
+        .action-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 30px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .action-text {
+            flex: 1;
+        }
+        
+        .action-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .action-desc {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+        
+        .action-btn {
+            padding: 14px 30px;
+            background: white;
+            border: none;
+            border-radius: 25px;
+            color: #667eea;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        /* 订单状态统计 */
+        .status-list {
+            margin-top: 20px;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        
+        .status-name {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .status-count {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏 -->
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">⚙️</div>
+            <span class="logo-text">校园跑腿</span>
+        </div>
+        
+        <div class="menu-title">主菜单</div>
+        <div class="menu-item active">
+            <span class="menu-icon">📊</span>
+            <span class="menu-text">数据仪表盘</span>
+        </div>
+        <div class="menu-item" onclick="goTo('school')">
+            <span class="menu-icon">🏛️</span>
+            <span class="menu-text">学校管理</span>
+        </div>
+        <div class="menu-item" onclick="goTo('user')">
+            <span class="menu-icon">👥</span>
+            <span class="menu-text">用户管理</span>
+        </div>
+        <div class="menu-item" onclick="goTo('order')">
+            <span class="menu-icon">📋</span>
+            <span class="menu-text">订单管理</span>
+        </div>
+        <div class="menu-item" onclick="goTo('report')">
+            <span class="menu-icon">🚨</span>
+            <span class="menu-text">举报管理</span>
+        </div>
+        
+        <div class="menu-title">系统设置</div>
+        <div class="menu-item" onclick="goTo('role')">
+            <span class="menu-icon">🔑</span>
+            <span class="menu-text">角色权限</span>
+        </div>
+        <div class="menu-item" onclick="goTo('dict')">
+            <span class="menu-icon">📝</span>
+            <span class="menu-text">数据字典</span>
+        </div>
+        
+        <div class="menu-item logout-item" onclick="logout()">
+            <span class="menu-icon">🚪</span>
+            <span class="menu-text">退出登录</span>
+        </div>
+    </div>
+    
+    <!-- 主内容区 -->
+    <div class="main-content">
+        <div class="header">
+            <div class="header-left">
+                <span class="header-title">数据仪表盘</span>
+            </div>
+            <div class="header-right">
+                <div class="user-info">
+                    <span class="user-name">管理员</span>
+                    <div class="user-avatar">👤</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 统计卡片 -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-icon users">👥</span>
+                    <span class="stat-change up">↑ 12% 本周</span>
+                </div>
+                <div class="stat-value">1,234</div>
+                <div class="stat-label">用户总数</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-icon orders">📋</span>
+                    <span class="stat-change up">↑ 8% 本周</span>
+                </div>
+                <div class="stat-value">5,678</div>
+                <div class="stat-label">订单总数</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-icon revenue">💰</span>
+                    <span class="stat-change up">↑ 15% 本周</span>
+                </div>
+                <div class="stat-value">¥28,560</div>
+                <div class="stat-label">平台收益</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-header">
+                    <span class="stat-icon reports">🚨</span>
+                    <span class="stat-change down">↓ 5% 本周</span>
+                </div>
+                <div class="stat-value">12</div>
+                <div class="stat-label">待处理举报</div>
+            </div>
+        </div>
+        
+        <!-- 图表区域 -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="card-header">
+                    <span class="card-title">订单趋势</span>
+                    <span style="font-size: 12px; color: #999;">近7天</span>
+                </div>
+                <div class="chart-placeholder">📈 订单统计图表</div>
+            </div>
+            
+            <div class="chart-card">
+                <div class="card-header">
+                    <span class="card-title">订单状态统计</span>
+                </div>
+                <div class="status-list">
+                    <div class="status-item">
+                        <span class="status-name">待接单</span>
+                        <span class="status-count">56</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-name">进行中</span>
+                        <span class="status-count">128</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-name">已完成</span>
+                        <span class="status-count">5,342</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-name">已取消</span>
+                        <span class="status-count">152</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 快捷操作 -->
+        <div class="quick-actions">
+            <div class="action-card">
+                <div class="action-text">
+                    <div class="action-title">需要处理的任务</div>
+                    <div class="action-desc">有 12 条举报待处理，56 个订单待接单</div>
+                </div>
+                <button class="action-btn">立即处理</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function goTo(page) {
+            alert(`跳转到${page}管理页面`);
+        }
+        
+        function logout() {
+            window.location.href = 'admin-login.html';
+        }
+    </script>
+</body>
+</html>

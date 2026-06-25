@@ -1,0 +1,1 @@
+import{x as e}from"./index-C4ws804t.js";const r=()=>e.get("/address/list"),a=s=>e.post("/address/add",s),u=(s,d)=>e.put(`/address/${s}`,d),n=s=>e.delete(`/address/${s}`),o=s=>e.put(`/address/${s}/default`);export{a,n as d,r as g,o as s,u};

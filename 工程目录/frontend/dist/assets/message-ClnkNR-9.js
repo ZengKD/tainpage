@@ -1,0 +1,1 @@
+import{x as s}from"./index-C4ws804t.js";const r=e=>s.post("/message/send",e),a=e=>s.get(`/message/list/${e}`),n=e=>s.get("/notice/list",{params:e}),o=e=>s.put(`/notice/${e}/read`);export{n as a,a as g,o as m,r as s};

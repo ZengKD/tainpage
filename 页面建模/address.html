@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>校园跑腿 - 地址管理</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding-bottom: 90px;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .back-btn {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .header-title {
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .add-btn {
+            margin-left: auto;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .add-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .address-list {
+            padding: 15px;
+        }
+        .address-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: relative;
+        }
+        .address-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .address-type {
+            padding: 4px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .address-type.pickup {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        .default-tag {
+            padding: 4px 12px;
+            background: rgba(102, 126, 234, 0.1);
+            color: #667eea;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        .address-info {
+            margin-bottom: 10px;
+        }
+        .address-main {
+            font-size: 15px;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        .address-detail {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.5;
+        }
+        .address-contact {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #666;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+        .contact-icon {
+            color: #667eea;
+        }
+        .address-actions {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f7fa;
+            color: #666;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .action-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .empty-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        .empty-text {
+            font-size: 15px;
+            color: #999;
+            margin-bottom: 20px;
+        }
+        .empty-btn {
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: flex-end;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .modal-content {
+            width: 100%;
+            background: white;
+            border-radius: 25px 25px 0 0;
+            padding: 30px 25px;
+            animation: slideUp 0.3s ease;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        .modal-close {
+            font-size: 24px;
+            color: #999;
+            cursor: pointer;
+        }
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .form-row label {
+            font-size: 14px;
+            color: #555;
+            font-weight: 500;
+        }
+        .form-row input, .form-row select, .form-row textarea {
+            padding: 15px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+            border-color: #667eea;
+        }
+        .form-row textarea {
+            min-height: 80px;
+            resize: none;
+        }
+        .form-row select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+        .form-row.checkbox {
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+        }
+        .checkbox-input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        .checkbox-label {
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+        }
+        .submit-btn {
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .submit-btn:hover { opacity: 0.9; }
+        .hidden { display: none; }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 10px 0;
+            display: flex;
+            justify-content: space-around;
+            box-shadow: 0 -2px 15px rgba(0, 0, 0, 0.05);
+            z-index: 100;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 20px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .nav-item.active { color: #667eea; }
+        .nav-icon { font-size: 22px; }
+        .nav-text { font-size: 12px; color: inherit; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="back-btn" onclick="goBack()">←</div>
+        <span class="header-title">地址管理</span>
+        <span class="add-btn" onclick="openAddModal()">+ 添加地址</span>
+    </div>
+    
+    <div class="address-list">
+        <div class="address-card">
+            <div class="address-header">
+                <span class="address-type">收货地址</span>
+                <span class="default-tag">默认</span>
+            </div>
+            <div class="address-info">
+                <div class="address-main">北京大学</div>
+                <div class="address-detail">1号楼302宿舍</div>
+            </div>
+            <div class="address-contact">
+                <span class="contact-icon">👤</span>
+                <span>张三同学</span>
+                <span class="contact-icon">📞</span>
+                <span>13800138000</span>
+            </div>
+            <div class="address-actions">
+                <div class="action-btn" onclick="editAddress(1)">✏️</div>
+                <div class="action-btn" onclick="deleteAddress(1)">🗑️</div>
+            </div>
+        </div>
+        
+        <div class="address-card">
+            <div class="address-header">
+                <span class="address-type pickup">取餐地址</span>
+            </div>
+            <div class="address-info">
+                <div class="address-main">西门外卖柜</div>
+                <div class="address-detail">西门右侧第一个柜子</div>
+            </div>
+            <div class="address-contact">
+                <span class="contact-icon">👤</span>
+                <span>张三同学</span>
+                <span class="contact-icon">📞</span>
+                <span>13800138000</span>
+            </div>
+            <div class="address-actions">
+                <div class="action-btn" onclick="editAddress(2)">✏️</div>
+                <div class="action-btn" onclick="deleteAddress(2)">🗑️</div>
+            </div>
+        </div>
+        
+        <div class="address-card">
+            <div class="address-header">
+                <span class="address-type">收货地址</span>
+            </div>
+            <div class="address-info">
+                <div class="address-main">图书馆二楼</div>
+                <div class="address-detail">自习室A区</div>
+            </div>
+            <div class="address-contact">
+                <span class="contact-icon">👤</span>
+                <span>张三同学</span>
+                <span class="contact-icon">📞</span>
+                <span>13800138000</span>
+            </div>
+            <div class="address-actions">
+                <div class="action-btn" onclick="editAddress(3)">✏️</div>
+                <div class="action-btn" onclick="deleteAddress(3)">🗑️</div>
+            </div>
+        </div>
+        
+        <div class="address-card">
+            <div class="address-header">
+                <span class="address-type pickup">取餐地址</span>
+            </div>
+            <div class="address-info">
+                <div class="address-main">菜鸟驿站</div>
+                <div class="address-detail">北门快递点</div>
+            </div>
+            <div class="address-contact">
+                <span class="contact-icon">👤</span>
+                <span>张三同学</span>
+                <span class="contact-icon">📞</span>
+                <span>13800138000</span>
+            </div>
+            <div class="address-actions">
+                <div class="action-btn" onclick="editAddress(4)">✏️</div>
+                <div class="action-btn" onclick="deleteAddress(4)">🗑️</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal-overlay hidden" id="addressModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title" id="modalTitle">添加地址</span>
+                <span class="modal-close" onclick="closeAddressModal()">×</span>
+            </div>
+            <form class="modal-form" id="addressForm">
+                <div class="form-row">
+                    <label>地址类型</label>
+                    <select id="addressType">
+                        <option value="1">收货地址</option>
+                        <option value="2">取餐地址</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <label>所在位置</label>
+                    <input type="text" placeholder="请输入所在位置" id="address" required>
+                </div>
+                <div class="form-row">
+                    <label>详细地址</label>
+                    <textarea placeholder="请输入详细地址" id="detailAddress"></textarea>
+                </div>
+                <div class="form-row">
+                    <label>联系人</label>
+                    <input type="text" placeholder="请输入联系人姓名" id="contactName" required>
+                </div>
+                <div class="form-row">
+                    <label>联系电话</label>
+                    <input type="tel" placeholder="请输入联系电话" id="contactPhone" required>
+                </div>
+                <div class="form-row">
+                    <label>备注</label>
+                    <input type="text" placeholder="请输入备注（选填）" id="remark">
+                </div>
+                <div class="form-row checkbox">
+                    <input type="checkbox" id="isDefault" class="checkbox-input">
+                    <label for="isDefault" class="checkbox-label">设为默认地址</label>
+                </div>
+                <button type="submit" class="submit-btn">保存地址</button>
+            </form>
+        </div>
+    </div>
+    
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="goTo('index')">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-text">首页</span>
+        </div>
+        <div class="nav-item" onclick="goTo('orders')">
+            <span class="nav-icon">📋</span>
+            <span class="nav-text">订单</span>
+        </div>
+        <div class="nav-item" style="opacity: 0;">
+            <span class="nav-icon">+</span>
+            <span class="nav-text">发布</span>
+        </div>
+        <div class="nav-item" onclick="goTo('message')">
+            <span class="nav-icon">💬</span>
+            <span class="nav-text">消息</span>
+        </div>
+        <div class="nav-item active" onclick="goTo('profile')">
+            <span class="nav-icon">👤</span>
+            <span class="nav-text">我的</span>
+        </div>
+    </div>
+    
+    <script>
+        function goBack() {
+            window.history.back();
+        }
+        function goTo(page) {
+            const pages = {
+                'index': 'index.html',
+                'orders': 'orders.html',
+                'message': 'message.html',
+                'profile': 'profile.html'
+            };
+            if (pages[page] && pages[page] !== window.location.pathname.split('/').pop()) {
+                window.location.href = pages[page];
+            }
+        }
+        function openAddModal() {
+            document.getElementById('modalTitle').textContent = '添加地址';
+            document.getElementById('addressForm').reset();
+            document.getElementById('addressModal').classList.remove('hidden');
+        }
+        function editAddress(id) {
+            document.getElementById('modalTitle').textContent = '编辑地址';
+            document.getElementById('address').value = '测试地址';
+            document.getElementById('addressModal').classList.remove('hidden');
+        }
+        function deleteAddress(id) {
+            if (confirm('确定要删除这个地址吗？')) {
+                alert('地址已删除');
+            }
+        }
+        function closeAddressModal() {
+            document.getElementById('addressModal').classList.add('hidden');
+        }
+        document.getElementById('addressForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const data = {
+                addressType: document.getElementById('addressType').value,
+                address: document.getElementById('address').value,
+                detailAddress: document.getElementById('detailAddress').value,
+                contactName: document.getElementById('contactName').value,
+                contactPhone: document.getElementById('contactPhone').value,
+                remark: document.getElementById('remark').value,
+                isDefault: document.getElementById('isDefault').checked
+            };
+            console.log('保存地址:', data);
+            alert('地址保存成功！');
+            closeAddressModal();
+        });
+    </script>
+</body>
+</html>
